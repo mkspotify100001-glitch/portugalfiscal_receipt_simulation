@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portugal Fiscal Receipt Simulator</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== TOP BAR ===== */
+#topbar {
+  background: #16213e;
+  border-bottom: 2px solid #0f3460;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 48px;
+}
+
+#topbar .logo { font-size: 18px; font-weight: bold; color: #58a6ff; }
+#topbar .logo span { color: #fff; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+.badge-blue { background: rgba(88,166,255,0.2); color: #58a6ff; border: 1px solid #58a6ff; }
+.badge-green { background: rgba(63,185,80,0.2); color: #3fb950; border: 1px solid #3fb950; }
+.hbtn-area { margin-left: auto; display: flex; gap: 8px; }
+.hbtn {
+  padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold;
+  cursor: pointer; border: none; font-family: Arial, sans-serif;
+}
+.hbtn-blue { background: #1f6feb; color: #fff; }
+.hbtn-blue:hover { background: #388bfd; }
+.hbtn-green { background: #238636; color: #fff; }
+.hbtn-green:hover { background: #2ea043; }
+.hbtn-gray { background: #30363d; color: #e0e0e0; border: 1px solid #444; }
+.hbtn-gray:hover { background: #444; }
+
+/* ===== MAIN LAYOUT ===== */
+
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ===== LEFT PANEL ===== */
+
+#left {
+  flex: 0 0 60%;
+  max-width: 70%;
+  min-width: 560px;
+
+  background: #16213e;
+  border-right: 2px solid #0f3460;
+
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  overflow-y: auto;     /* ✅ ONLY scrollbar */
+  overflow-x: hidden;
+}
+
+
+
+.sec {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+overflow: visible !important;    /* ✅ allow natural height */
+}
+
+
+
+.sec-body {
+  padding: 12px;
+  display: flex !important;  /* ✅ force open */
+  flex-direction: column;
+  gap: 8px;
+
+  max-height: none;          /* ✅ remove limits */
+  overflow: visible;         /* ✅ no internal scroll */
+}
+
+``
+
+
+#left::-webkit-scrollbar { width: 6px; }
+#left::-webkit-scrollbar-track { background: #0d1117; }
+#left::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+/* ===== SECTION CARD ===== */
+.sec {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+
+/* ===== SECTION HEADER ===== */
+.sec-head {
+  background: #16213e;
+  border-bottom: 1px solid #30363d;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #8b949e;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  cursor: default !important;      /* ✅ no collapse affordance */
+}
+
+
+.sec-head:hover { background: #1c2d4a; }
+
+
+.sec-head .arrow {
+  display: none !important;
+}
+
+
+.sec-head.collapsed .arrow { transform: rotate(-90deg); }
+
+.sec-body {
+
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important
+
+}
+
+.sec-body.hidden { display: none; }
+
+/* ===== FORM ELEMENTS ===== */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.row1 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.span2 { grid-column: 1 / -1; }
+
+.fg { display: flex; flex-direction: column; gap: 3px; }
+
+.fg label {
+  font-size: 10px;
+  font-weight: bold;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.fg input,
+.fg select,
+.fg textarea {
+  background: #161b22;
+  border: 1px solid #30363d;
+  color: #e2e8f0;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+.fg input:focus,
+.fg select:focus,
+.fg textarea:focus {
+  outline: none;
+  border-color: #58a6ff;
+  box-shadow: 0 0 0 2px rgba(88,166,255,0.15);
+}
+
+.fg input[readonly] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fg select option {
+  background: #161b22;
+  color: #e2e8f0;
+}
+
+/* ===== TOGGLE SWITCH ===== */
+.trow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+
+.trow .tlabel {
+  font-size: 12px;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.togwrap {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.togwrap input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.togslide {
+  position: absolute;
+  inset: 0;
+  background: #30363d;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.togslide:before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.togwrap input:checked + .togslide { background: #238636; }
+.togwrap input:checked + .togslide:before { transform: translateX(16px); }
+
+/* ===== ITEMS TABLE ===== */
+
+.items-scroll {
+  overflow-x: auto;
+  overflow-y: visible;       /* ✅ grow naturally */
+}
+
+.items-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.items-scroll::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 3px;
+}
+
+.itable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 420px;
+}
+
+.itable th {
+  background: #16213e;
+  padding: 6px 5px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: bold;
+  color: #8b949e;
+  text-transform: uppercase;
+  border-bottom: 1px solid #30363d;
+  white-space: nowrap;
+}
+
+.itable td {
+  padding: 4px 3px;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  vertical-align: middle;
+}
+
+.itable tr:last-child td { border-bottom: none; }
+
+.itable input,
+.itable select {
+  background: #161b22;
+  border: 1px solid #30363d;
+  color: #e2e8f0;
+  padding: 5px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+.itable input:focus,
+.itable select:focus {
+  outline: none;
+  border-color: #58a6ff;
+}
+
+.itable select option { background: #161b22; }
+
+.td-desc { min-width: 100px; }
+.td-qty { width: 48px; }
+.td-price { width: 68px; }
+.td-vat { width: 60px; }
+.td-disc { width: 50px; }
+.td-del { width: 28px; text-align: center; }
+
+.delbtn {
+  background: none;
+  border: none;
+  color: #8b949e;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.delbtn:hover { color: #f85149; background: rgba(248,81,73,0.1); }
+
+.addbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  background: rgba(88,166,255,0.06);
+  border: 1px dashed rgba(88,166,255,0.3);
+  border-radius: 6px;
+  color: #58a6ff;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 6px;
+  font-family: Arial, sans-serif;
+  transition: background 0.15s;
+}
+
+.addbtn:hover { background: rgba(88,166,255,0.14); }
+
+/* ===== PAY METHODS ===== */
+.pay-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.pbtn {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  border: 1px solid #30363d;
+  color: #8b949e;
+  background: none;
+  font-family: Arial, sans-serif;
+  transition: all 0.15s;
+}
+
+.pbtn:hover { border-color: #58a6ff; color: #58a6ff; }
+.pbtn.active { border-color: #58a6ff; color: #58a6ff; background: rgba(88,166,255,0.12); }
+
+/* ===== NOTE ===== */
+.note {
+  font-size: 10px;
+  color: #8b949e;
+  font-style: italic;
+  padding: 2px 0;
+}
+
+/* ===== RIGHT PANEL ===== */
+#right {
+  flex: 1;
+  background: #c8c4b4;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  gap: 14px;
+}
+
+#right::-webkit-scrollbar { width: 6px; }
+#right::-webkit-scrollbar-thumb { background: #a0998a; border-radius: 3px; }
+
+.dl-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+.rcp-wrap {
+  width: 290px;
+  background: #fffef5;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  border-radius: 2px;
+}
+
+.rcp-tear {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #fffef5 0, #fffef5 7px, #ccc 7px, #ccc 9px);
+}
+
+.rcp {
+  padding: 12px 11px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 10px;
+  color: #111;
+  line-height: 1.5;
+}
+
+.rc { text-align: center; }
+.rb { font-weight: bold; }
+.rlg { font-size: 12.5px; }
+.rsm { font-size: 9px; }
+.rxs { font-size: 8px; color: #555; }
+.rdim { color: #555; }
+.rneg { color: #cc0000; }
+
+.rrow { display: flex; justify-content: space-between; align-items: flex-start; }
+.rrow .rk { flex: 1; }
+.rrow .rv { flex-shrink: 0; margin-left: 6px; white-space: nowrap; }
+
+.req { color: #666; font-size: 8.5px; margin: 4px 0; text-align: center; }
+.rdiv { border: none; border-top: 1px solid #ccc; margin: 4px 0; }
+
+.rindent { padding-left: 10px; font-size: 9px; color: #555; }
+
+.rtax { width: 100%; border-collapse: collapse; font-size: 8px; }
+.rtax th { border-bottom: 1px solid #ccc; padding: 2px 3px; text-align: right; color: #555; font-weight: bold; }
+.rtax th:first-child { text-align: center; }
+.rtax td { text-align: right; padding: 2px 3px; }
+.rtax td:first-child { text-align: center; }
+
+.rqrbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 4px;
+}
+
+.rqr {
+  width: 85px;
+  height: 85px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  background: #fff;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="logo">Fiscal<span>PT</span></div>
+  <span class="badge badge-blue">AT Certificado</span>
+  <span class="badge badge-green">Portaria 302/2016</span>
+  <div class="hbtn-area">
+    <button class="hbtn hbtn-gray" onclick="resetAll()">&#8635; Reset</button>
+    <button class="hbtn hbtn-blue" onclick="downloadReceipt()">&#8595; Recibo HTML</button>
+    <button class="hbtn hbtn-green" onclick="downloadSAFT()">&#8595; SAF-T (PT)</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- LEFT PANEL -->
+  <div id="left">
+
+    <!-- MERCHANT -->
+    <div class="sec" id="sec-merchant">
+      <div class="sec-head" onclick="toggleSec('sec-merchant')">
+        <span>&#127978; Estabelecimento / Cabeçalho</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-merchant-body">
+        <div class="row2">
+          <div class="fg span2">
+            <label>Nome do Estabelecimento</label>
+            <input type="text" id="mName" value="Adyen Restobar">
+          </div>
+          <div class="fg span2">
+            <label>Morada</label>
+            <input type="text" id="mAddr" value="Praça do Comércio, Lisboa">
+          </div>
+          <div class="fg">
+            <label>Código Postal / Cidade</label>
+            <input type="text" id="mPostal" value="1100-148 Lisboa">
+          </div>
+          <div class="fg">
+            <label>NIF do Comerciante</label>
+            <input type="text" id="mNIF" value="599999993" maxlength="9">
+          </div>
+          <div class="fg">
+            <label>Telefone</label>
+            <input type="text" id="mPhone" value="+351 210 000 000">
+          </div>
+          <div class="fg">
+            <label>Website</label>
+            <input type="text" id="mWeb" value="www.adyenrestobar.pt">
+          </div>
+          <div class="fg span2">
+            <label>Mensagem de Rodapé / Slogan</label>
+            <input type="text" id="mSlogan" value="Obrigado pela sua visita!">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENT -->
+    <div class="sec" id="sec-doc">
+      <div class="sec-head" onclick="toggleSec('sec-doc')">
+        <span>&#128196; Configuração do Documento</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-doc-body">
+        <div class="row2">
+          <div class="fg">
+            <label>Tipo de Documento</label>
+            <select id="docType" onchange="onDocTypeChange()">
+              <option value="FT">FT — Fatura</option>
+              <option value="FS">FS — Fatura Simplificada</option>
+              <option value="FR">FR — Fatura-Recibo</option>
+              <option value="NC">NC — Nota de Crédito</option>
+              <option value="ND">ND — Nota de Débito</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Série</label>
+            <input type="text" id="docSeries" value="SerI1">
+          </div>
+          <div class="fg">
+            <label>Nº do Documento</label>
+            <input type="number" id="docNum" value="1" min="1" step="1">
+          </div>
+          <div class="fg">
+            <label>Data</label>
+            <input type="date" id="docDate">
+          </div>
+          <div class="fg">
+            <label>Hora</label>
+            <input type="time" id="docTime">
+          </div>
+          <div class="fg">
+            <label>Nº Certificado AT</label>
+            <input type="text" id="certNum" value="999">
+          </div>
+          <div class="fg">
+            <label>Mesa / Referência</label>
+            <input type="text" id="tableRef" value="T5 C1">
+          </div>
+          <div class="fg">
+            <label>Nº Pedido (Order)</label>
+            <input type="text" id="orderNum" value="51001">
+          </div>
+          <div class="fg">
+            <label>Conta</label>
+            <select id="contaType">
+              <option value="Conta normal">Conta normal</option>
+              <option value="Conta corrente">Conta corrente</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Preço Unitário</label>
+            <select id="vatMode">
+              <option value="inc">IVA Incluído</option>
+              <option value="exc">IVA Excluído</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Credit Note fields (hidden by default) -->
+        <div id="cnBlock" style="display:none; border-top:1px solid #30363d; padding-top:10px; margin-top:4px;">
+          <div class="row2">
+            <div class="fg">
+              <label>Referência à Fatura Original</label>
+              <input type="text" id="origRef" value="FT SerI1/00000001">
+            </div>
+            <div class="fg">
+              <label>Motivo do Reembolso</label>
+              <input type="text" id="refundReason" value="Artigo devolvido">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER -->
+    <div class="sec" id="sec-cust">
+      <div class="sec-head" onclick="toggleSec('sec-cust')">
+        <span>&#128100; Cliente</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-cust-body">
+        <div class="trow">
+          <div class="togwrap">
+            <input type="checkbox" id="chkFinal" checked>
+            <span class="togslide"></span>
+          </div>
+          <label class="tlabel" for="chkFinal">Consumidor Final (sem NIF do cliente)</label>
+        </div>
+        <div id="custFields" style="display:none;">
+          <div class="row2" style="margin-top:6px;">
+            <div class="fg">
+              <label>NIF do Cliente</label>
+              <input type="text" id="custNIF" value="" placeholder="123456789" maxlength="9">
+            </div>
+            <div class="fg">
+              <label>Nome do Cliente</label>
+              <input type="text" id="custName" value="" placeholder="Nome">
+            </div>
+            <div class="fg">
+              <label>País</label>
+              <select id="custCountry">
+                <option value="PT">PT — Portugal</option>
+                <option value="ES">ES — Espanha</option>
+                <option value="FR">FR — França</option>
+                <option value="DE">DE — Alemanha</option>
+                <option value="GB">GB — Reino Unido</option>
+                <option value="BR">BR — Brasil</option>
+                <option value="US">US — EUA</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Endereço do Cliente</label>
+              <input type="text" id="custAddr" value="" placeholder="Rua, Nº">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="sec" id="sec-items">
+      <div class="sec-head" onclick="toggleSec('sec-items')">
+        <span>&#128722; Artigos / Linhas do Documento</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-items-body" style="padding:0;">
+        <div class="items-scroll" style="padding:0 0 0 0;">
+          <table class="itable">
+            <thead>
+              <tr>
+                <th class="td-desc">Descrição</th>
+                <th class="td-qty">Qtd</th>
+                <th class="td-price">P.Unit (€)</th>
+                <th class="td-vat">IVA %</th>
+                <th class="td-disc">Desc%</th>
+                <th class="td-del"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsTbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:8px 10px;">
+          <button class="addbtn" id="btnAdd">+ Adicionar Artigo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCOUNTS & GRATUITY -->
+    <div class="sec" id="sec-disc">
+      <div class="sec-head" onclick="toggleSec('sec-disc')">
+        <span>&#127991; Descontos, Gorjeta &amp; Serviço</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-disc-body">
+        <div class="row2">
+          <div class="fg">
+            <label>Desconto Global (%)</label>
+            <input type="number" id="discPct" value="0" min="0" max="100" step="0.01">
+          </div>
+          <div class="fg">
+            <label>Desconto Global (€ fixo)</label>
+            <input type="number" id="discAmt" value="0" min="0" step="0.01">
+          </div>
+        </div>
+        <p class="note">Gorjeta/Tip e Taxa de Serviço — IVA sempre 0% (isento, Art. 9.º CIVA)</p>
+        <div class="row2">
+          <div class="fg">
+            <label>Gorjeta / Tip (% do subtotal)</label>
+            <input type="number" id="tipPct" value="0" min="0" step="0.01">
+          </div>
+          <div class="fg">
+            <label>Gorjeta / Tip (€ fixo)</label>
+            <input type="number" id="tipAmt" value="0" min="0" step="0.01">
+          </div>
+          <div class="fg">
+            <label>Taxa de Serviço (% subtotal)</label>
+            <input type="number" id="svcPct" value="0" min="0" step="0.01">
+          </div>
+          <div class="fg">
+            <label>Taxa de Serviço (€ fixo)</label>
+            <input type="number" id="svcAmt" value="0" min="0" step="0.01">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="sec" id="sec-pay">
+      <div class="sec-head" onclick="toggleSec('sec-pay')">
+        <span>&#128179; Pagamento</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-pay-body">
+        <label style="font-size:10px;font-weight:bold;color:#8b949e;text-transform:uppercase;">Método de Pagamento</label>
+        <div class="pay-grid" id="payGrid">
+          <button class="pbtn active" data-code="NU" data-label="Numerário (ART)">Numerário (ART)</button>
+          <button class="pbtn" data-code="CC" data-label="Cartão de Crédito">Cartão Crédito</button>
+          <button class="pbtn" data-code="CD" data-label="Cartão de Débito">Cartão Débito</button>
+          <button class="pbtn" data-code="MB" data-label="Multibanco">Multibanco</button>
+          <button class="pbtn" data-code="MO" data-label="MB Way">MB Way</button>
+          <button class="pbtn" data-code="TR" data-label="Transferência Bancária">Transf. Bancária</button>
+          <button class="pbtn" data-code="CO" data-label="Cheque">Cheque</button>
+          <button class="pbtn" data-code="OU" data-label="Outro">Outro</button>
+        </div>
+        <div class="row2" style="margin-top:8px;">
+          <div class="fg">
+            <label>Montante Recebido (€)</label>
+            <input type="number" id="tendered" value="0" min="0" step="0.01">
+          </div>
+          <div class="fg">
+            <label>Troco Automático (€)</label>
+            <input type="number" id="change" value="0.00" readonly>
+          </div>
+        </div>
+        <div class="trow" style="margin-top:6px;">
+          <div class="togwrap">
+            <input type="checkbox" id="chkForeign">
+            <span class="togslide"></span>
+          </div>
+          <label class="tlabel" for="chkForeign">Pagamento em Moeda Estrangeira</label>
+        </div>
+        <div id="foreignBlock" style="display:none; margin-top:6px;">
+          <div class="row3">
+            <div class="fg">
+              <label>Moeda</label>
+              <select id="fCurr">
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+                <option value="CHF">CHF</option>
+                <option value="JPY">JPY</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Taxa (1 EUR =)</label>
+              <input type="number" id="fxRate" value="1.08" step="0.0001" min="0.0001">
+            </div>
+            <div class="fg">
+              <label>Troco (Estr.)</label>
+              <input type="number" id="fxChange" value="0.00" readonly>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINT OPTIONS -->
+    <div class="sec" id="sec-opts">
+      <div class="sec-head" onclick="toggleSec('sec-opts')">
+        <span>&#9881; Opções de Impressão</span>
+        <span class="arrow">&#9660;</span>
+      </div>
+      <div class="sec-body" id="sec-opts-body">
+        <div class="trow">
+          <div class="togwrap"><input type="checkbox" id="chkUP" checked><span class="togslide"></span></div>
+          <label class="tlabel" for="chkUP">Mostrar preço unitário por linha</label>
+        </div>
+        <div class="trow">
+          <div class="togwrap"><input type="checkbox" id="chkID" checked><span class="togslide"></span></div>
+          <label class="tlabel" for="chkID">Mostrar desconto por artigo</label>
+        </div>
+        <div class="trow">
+          <div class="togwrap"><input type="checkbox" id="chkTS" checked><span class="togslide"></span></div>
+          <label class="tlabel" for="chkTS">Mostrar Resumo da IVA</label>
+        </div>
+        <div class="trow">
+          <div class="togwrap"><input type="checkbox" id="chkQR" checked><span class="togslide"></span></div>
+          <label class="tlabel" for="chkQR">Mostrar QR Code</label>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /left -->
+
+  <!-- RIGHT PANEL -->
+  <div id="right">
+    <div class="dl-row">
+      <button class="hbtn hbtn-blue" onclick="downloadReceipt()">&#8595; Guardar Recibo</button>
+      <button class="hbtn hbtn-green" onclick="downloadSAFT()">&#8595; SAF-T (PT)</button>
+      <button class="hbtn hbtn-gray" onclick="printReceipt()">&#128438; Imprimir</button>
+    </div>
+    <div class="rcp-wrap">
+      <div class="rcp-tear"></div>
+      <div class="rcp" id="rcpDiv">A carregar...</div>
+      <div class="rcp-tear"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+
+// =============================================
+// STATE
+// =============================================
+var items = [];
+var payCode = 'NU';
+var payLabel = 'Numerário (ART)';
+var itemId = 0;
+
+// =============================================
+// INIT
+// =============================================
+window.onload = function() {
+  var now = new Date();
+  document.getElementById('docDate').value = now.toISOString().slice(0,10);
+  document.getElementById('docTime').value = now.toTimeString().slice(0,5);
+
+  // Wire all static inputs
+  wireAll();
+
+  // Add default sample items
+  addItem('Sanduíche', 1, 10.62, 13, 0);
+  addItem('Hambúrguer', 1, 16.26, 23, 0);
+
+  render();
+};
+
+// =============================================
+// SECTION TOGGLE (collapse/expand)
+// =============================================
+
+function toggleSec() {
+  /* collapse disabled permanently */
+}
+
+
+// =============================================
+// WIRE STATIC INPUTS
+// =============================================
+function wireAll() {
+  // All inputs and selects in left panel
+  var all = document.getElementById('left').querySelectorAll('input:not(.togwrap input), select');
+  for (var i = 0; i < all.length; i++) {
+    all[i].addEventListener('input', render);
+    all[i].addEventListener('change', render);
+  }
+
+  // Toggle: consumidor final
+  document.getElementById('chkFinal').addEventListener('change', function() {
+    document.getElementById('custFields').style.display = this.checked ? 'none' : 'block';
+    render();
+  });
+
+  // Toggle: foreign currency
+  document.getElementById('chkForeign').addEventListener('change', function() {
+    document.getElementById('foreignBlock').style.display = this.checked ? 'block' : 'none';
+    render();
+  });
+
+  // Toggle: print options — wire separately since they use different IDs
+  var toggleIds = ['chkUP','chkID','chkTS','chkQR'];
+  for (var t = 0; t < toggleIds.length; t++) {
+    document.getElementById(toggleIds[t]).addEventListener('change', render);
+  }
+
+  // Payment buttons
+  var pbtns = document.querySelectorAll('#payGrid .pbtn');
+  for (var j = 0; j < pbtns.length; j++) {
+    (function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        var all2 = document.querySelectorAll('#payGrid .pbtn');
+        for (var k = 0; k < all2.length; k++) all2[k].classList.remove('active');
+        btn.classList.add('active');
+        payCode  = btn.getAttribute('data-code');
+        payLabel = btn.getAttribute('data-label');
+        render();
+      });
+    })(pbtns[j]);
+  }
+
+  // Add item button
+  document.getElementById('btnAdd').addEventListener('click', function(e) {
+    e.preventDefault();
+    addItem('Novo Artigo', 1, 0, 23, 0);
+  });
+}
+
+// =============================================
+// onDocTypeChange
+// =============================================
+function onDocTypeChange() {
+  var dt = document.getElementById('docType').value;
+  document.getElementById('cnBlock').style.display = (dt === 'NC' || dt === 'ND') ? 'block' : 'none';
+  render();
+}
+
+// =============================================
+// ITEMS
+// =============================================
+function addItem(desc, qty, price, vat, disc) {
+  var id = ++itemId;
+  items.push({ id:id, desc:desc||'', qty:qty||1, price:price||0, vat:vat||23, disc:disc||0 });
+  rebuildTable();
+  render();
+}
+
+function rebuildTable() {
+  var tbody = document.getElementById('itemsTbody');
+  tbody.innerHTML = '';
+
+  for (var i = 0; i < items.length; i++) {
+    (function(item) {
+      var tr = document.createElement('tr');
+
+      // Description
+      var tdDesc = document.createElement('td');
+      tdDesc.className = 'td-desc';
+      var inDesc = document.createElement('input');
+      inDesc.type = 'text';
+      inDesc.value = item.desc;
+      inDesc.placeholder = 'Descrição';
+      inDesc.addEventListener('input', function() { item.desc = this.value; render(); });
+      tdDesc.appendChild(inDesc);
+      tr.appendChild(tdDesc);
+
+      // Qty
+      var tdQty = document.createElement('td');
+      tdQty.className = 'td-qty';
+      var inQty = document.createElement('input');
+      inQty.type = 'number';
+      inQty.value = item.qty;
+      inQty.min = '0.001';
+      inQty.step = '0.001';
+      inQty.addEventListener('input', function() { item.qty = parseFloat(this.value)||0; render(); });
+      tdQty.appendChild(inQty);
+      tr.appendChild(tdQty);
+
+      // Price
+      var tdPrice = document.createElement('td');
+      tdPrice.className = 'td-price';
+      var inPrice = document.createElement('input');
+      inPrice.type = 'number';
+      inPrice.value = item.price;
+      inPrice.min = '0';
+      inPrice.step = '0.01';
+      inPrice.addEventListener('input', function() { item.price = parseFloat(this.value)||0; render(); });
+      tdPrice.appendChild(inPrice);
+      tr.appendChild(tdPrice);
+
+      // VAT
+      var tdVat = document.createElement('td');
+      tdVat.className = 'td-vat';
+      var selVat = document.createElement('select');
+      [0,6,13,23].forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.text = v + '%';
+        if (v === item.vat) opt.selected = true;
+        selVat.appendChild(opt);
+      });
+      selVat.addEventListener('change', function() { item.vat = parseInt(this.value); render(); });
+      tdVat.appendChild(selVat);
+      tr.appendChild(tdVat);
+
+      // Discount
+      var tdDisc = document.createElement('td');
+      tdDisc.className = 'td-disc';
+      var inDisc = document.createElement('input');
+      inDisc.type = 'number';
+      inDisc.value = item.disc;
+      inDisc.min = '0';
+      inDisc.max = '100';
+      inDisc.step = '0.01';
+      inDisc.addEventListener('input', function() { item.disc = parseFloat(this.value)||0; render(); });
+      tdDisc.appendChild(inDisc);
+      tr.appendChild(tdDisc);
+
+      // Delete
+      var tdDel = document.createElement('td');
+      tdDel.className = 'td-del';
+      var btnDel = document.createElement('button');
+      btnDel.className = 'delbtn';
+      btnDel.innerHTML = '&times;';
+      btnDel.title = 'Remover';
+      btnDel.addEventListener('click', function(e) {
+        e.preventDefault();
+        items = items.filter(function(x) { return x.id !== item.id; });
+        tr.parentNode.removeChild(tr);
+        render();
+      });
+      tdDel.appendChild(btnDel);
+      tr.appendChild(tdDel);
+
+      tbody.appendChild(tr);
+    })(items[i]);
+  }
+}
+
+// =============================================
+// CALCULATE
+// =============================================
+function calc() {
+  var vatMode    = gv('vatMode');
+  var gdPct      = parseFloat(gv('discPct'))||0;
+  var gdFixed    = parseFloat(gv('discAmt'))||0;
+  var tipPct     = parseFloat(gv('tipPct'))||0;
+  var tipFixed   = parseFloat(gv('tipAmt'))||0;
+  var svcPct     = parseFloat(gv('svcPct'))||0;
+  var svcFixed   = parseFloat(gv('svcAmt'))||0;
+
+  var lines = [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var vr = it.vat / 100;
+    var df = 1 - it.disc / 100;
+    var uGross, uNet, nLine, vLine, gLine;
+
+    if (vatMode === 'inc') {
+      uGross = it.price;
+      uNet   = it.price / (1 + vr);
+      gLine  = r2(it.qty * uGross * df);
+      nLine  = r2(gLine / (1 + vr));
+      vLine  = r2(gLine - nLine);
+    } else {
+      uNet   = it.price;
+      uGross = it.price * (1 + vr);
+      nLine  = r2(it.qty * uNet * df);
+      vLine  = r2(nLine * vr);
+      gLine  = r2(nLine + vLine);
+    }
+
+    var dAmt = r2(it.qty * uGross * (it.disc / 100));
+
+    lines.push({
+      desc: it.desc, qty: it.qty,
+      uGross: r2(uGross), uNet: r2(uNet),
+      vat: it.vat, vatRate: vr,
+      disc: it.disc, dAmt: dAmt,
+      nLine: nLine, vLine: vLine, gLine: gLine
+    });
+  }
+
+  // Sub before global disc
+  var subBefore = 0;
+  for (var j=0;j<lines.length;j++) subBefore += lines[j].gLine;
+  subBefore = r2(subBefore);
+
+  // Global discount
+  var gd = 0;
+  if (gdPct > 0)     gd = r2(subBefore * gdPct / 100);
+  else if (gdFixed > 0) gd = Math.min(r2(gdFixed), subBefore);
+  var gdF = subBefore > 0 ? (subBefore - gd) / subBefore : 1;
+
+  for (var k=0;k<lines.length;k++) {
+    lines[k].gLine = r2(lines[k].gLine * gdF);
+    lines[k].nLine = r2(lines[k].nLine * gdF);
+    lines[k].vLine = r2(lines[k].vLine * gdF);
+  }
+
+  var subtotal = 0;
+  for (var m=0;m<lines.length;m++) subtotal += lines[m].gLine;
+  subtotal = r2(subtotal);
+
+  // Tax map
+  var taxMap = {};
+  for (var n=0;n<lines.length;n++) {
+    var r = lines[n].vat;
+    if (!taxMap[r]) taxMap[r] = {base:0, tax:0, total:0};
+    taxMap[r].base  = r2(taxMap[r].base + lines[n].nLine);
+    taxMap[r].tax   = r2(taxMap[r].tax  + lines[n].vLine);
+    taxMap[r].total = r2(taxMap[r].total+ lines[n].gLine);
+  }
+
+  // Tip
+  var tip = 0;
+  if (tipPct>0)       tip = r2(subtotal * tipPct/100);
+  else if (tipFixed>0) tip = r2(tipFixed);
+
+  // Service
+  var svc = 0;
+  if (svcPct>0)       svc = r2(subtotal * svcPct/100);
+  else if (svcFixed>0) svc = r2(svcFixed);
+
+  var totalTax = 0;
+  for (var q in taxMap) totalTax = r2(totalTax + taxMap[q].tax);
+
+  var grandTotal = r2(subtotal + tip + svc);
+  var tendered   = parseFloat(gv('tendered'))||0;
+  var change     = tendered>0 ? Math.max(0, r2(tendered - grandTotal)) : 0;
+  document.getElementById('change').value = change.toFixed(2);
+
+  if (document.getElementById('chkForeign').checked) {
+    var fxR = parseFloat(gv('fxRate'))||1;
+    var fxCh = tendered>0 ? Math.max(0, r2(tendered - grandTotal*fxR)) : 0;
+    document.getElementById('fxChange').value = fxCh.toFixed(2);
+  }
+
+  return {
+    lines: lines,
+    subBefore: subBefore,
+    gd: gd, gdPct: gdPct,
+    subtotal: subtotal,
+    tip: tip, svc: svc,
+    totalTax: totalTax,
+    grandTotal: grandTotal,
+    tendered: tendered,
+    change: change,
+    taxMap: taxMap,
+    netTotal: r2(subtotal - totalTax)
+  };
+}
+
+// =============================================
+// RENDER RECEIPT
+// =============================================
+function render() {
+  var t = calc();
+
+  var mName    = gv('mName');
+  var mAddr    = gv('mAddr');
+  var mPostal  = gv('mPostal');
+  var mNIF     = gv('mNIF');
+  var mPhone   = gv('mPhone');
+  var mWeb     = gv('mWeb');
+  var mSlogan  = gv('mSlogan');
+  var docType  = gv('docType');
+  var docSer   = gv('docSeries');
+  var docNum   = pad(parseInt(gv('docNum'))||1);
+  var docDate  = gv('docDate');
+  var docTime  = gv('docTime');
+  var certNum  = gv('certNum');
+  var tableRef = gv('tableRef');
+  var orderNum = gv('orderNum');
+  var contaT   = gv('contaType');
+
+  var isFinal = document.getElementById('chkFinal').checked;
+  var isNC    = (docType==='NC'||docType==='ND');
+  var showUP  = document.getElementById('chkUP').checked;
+  var showID  = document.getElementById('chkID').checked;
+  var showTS  = document.getElementById('chkTS').checked;
+  var showQR  = document.getElementById('chkQR').checked;
+
+  var custNIF  = isFinal ? '999999990' : (gv('custNIF')||'999999990');
+  var custName = isFinal ? '' : gv('custName');
+  var custCnt  = isFinal ? 'PT' : (gv('custCountry')||'PT');
+
+  var dDate = docDate ? docDate.split('-').reverse().join('/') : '';
+  var invNo = docType + ' ' + docSer + '/' + docNum;
+  var atcud = 'TCQWFFZZ-' + docNum;
+  var sig   = simSig();
+
+  var dtLabel = {FT:'Fatura',FS:'Fatura Simplificada',FR:'Fatura-Recibo',NC:'Nota de Crédito',ND:'Nota de Débito'};
+
+  var h = '';
+
+  // HEADER
+  h += ctr('rb rlg', e(mName));
+  h += ctr('rdim', e(mAddr));
+  h += ctr('rdim', e(mPostal));
+  if (mPhone) h += ctr('rdim', 'Tel: '+e(mPhone));
+  if (mWeb)   h += ctr('rdim', e(mWeb));
+  h += ctr('rxs', 'Contrib Nr. '+e(mNIF));
+  h += eqdiv();
+
+  h += row('Número do pedido:', e(orderNum), 'rsm');
+  h += row('Data do pedido:', dDate, 'rsm');
+  h += hdiv();
+  h += ctr('rsm rb', 'IVA incluído no preço');
+  h += ctr('rsm', (dtLabel[docType]||docType)+':');
+  h += ctr('rsm rb', e(invNo));
+
+  // Credit note
+  if (isNC) {
+    var origRef = gv('origRef');
+    var refR    = gv('refundReason');
+    h += ctr('rsm', 'REFUND CHECK: '+e(orderNum));
+    h += ctr('rsm', 'REFUND: '+e(refR));
+    if (origRef) h += ctr('rsm', 'Referência: Fatura n.º '+e(origRef));
+    h += ctr('rsm', 'Motivo do reembolso: '+e(refR));
+  }
+
+  // Customer
+  if (isFinal) {
+    h += ctr('rsm', 'Consumidor final');
+    h += ctr('rsm', 'Contrib Nr: '+custNIF);
+  } else {
+    if (custName) h += ctr('rsm rb', e(custName));
+    h += ctr('rsm', 'Contrib Nr: '+e(custNIF));
+    if (custCnt && custCnt!=='PT') h += ctr('rsm', 'País: '+e(custCnt));
+  }
+  h += ctr('rsm', e(contaT));
+  h += eqdiv();
+
+  // Items header
+  h += '<div style="display:flex;justify-content:space-between;font-size:8px;font-weight:bold;color:#555;border-bottom:1px solid #ddd;padding-bottom:2px;margin-bottom:2px;">';
+  h += '<span>Q Descrição</span><span>IVA&nbsp;&nbsp;Total</span></div>';
+
+  // Line items
+  for (var i=0;i<t.lines.length;i++) {
+    var li = t.lines[i];
+    var neg = isNC ? '-' : '';
+    h += '<div style="display:flex;justify-content:space-between;margin:2px 0;font-size:10px;">';
+    h += '<span style="flex:1">'+e(String(li.qty))+' '+e(li.desc)+' de'+li.vat+'%</span>';
+    h += '<span style="white-space:nowrap;margin-left:4px'+(isNC?' color:#cc0000':'')+'">'+neg+fm(li.gLine)+'</span>';
+    h += '</div>';
+    if (showUP) {
+      h += '<div class="rindent">Preço unit.: '+neg+fm(li.uGross)+' EUR'+(li.qty!==1?' x '+li.qty:'')+'</div>';
+    }
+    if (showID && li.disc>0) {
+      h += '<div class="rindent rneg">Desconto '+fm(li.disc)+'%: -'+fm(li.dAmt)+'</div>';
+    }
+  }
+
+  // Global discount
+  if (t.gd > 0) {
+    h += hdiv();
+    h += row('Gross Sales', fm(t.subBefore), 'rsm');
+    h += '<div style="display:flex;justify-content:space-between;font-size:9px;">';
+    h += '<span class="rneg">Desconto '+(t.gdPct>0?fm(t.gdPct)+'%':'Global')+'</span>';
+    h += '<span class="rneg">-'+fm(t.gd)+'</span></div>';
+  }
+
+  h += eqdiv();
+  h += row('Subtotal', fm(t.subtotal), 'rsm');
+
+  if (t.tip>0) {
+    h += row('Gorjeta / Tip', fm(t.tip), 'rsm');
+    h += '<div class="rindent rxs">Isento de IVA (Art. 9.º CIVA)</div>';
+  }
+  if (t.svc>0) {
+    h += row('Taxa de Serviço', fm(t.svc), 'rsm');
+    h += '<div class="rindent rxs">Isento de IVA (Art. 9.º CIVA)</div>';
+  }
+
+  h += eqdiv();
+  h += '<div style="display:flex;justify-content:space-between;font-weight:bold;font-size:12px;padding:2px 0;">';
+  h += '<span>TOTAL</span><span>'+(isNC?'-':'')+fm(t.grandTotal)+'</span></div>';
+  h += eqdiv();
+
+  // Payment
+  h += ctr('rxs rb', 'Payments');
+  h += row(e(payLabel), fm(t.tendered>0?t.tendered:t.grandTotal), 'rsm');
+  if (t.tendered>0 && t.change>0) h += row('Troco:', fm(t.change), 'rsm');
+
+  if (document.getElementById('chkForeign').checked) {
+    var fCurr = gv('fCurr');
+    var fxR   = parseFloat(gv('fxRate'))||1;
+    h += row('Foreign '+e(fCurr)+' @ '+fxR.toFixed(4), fm(t.grandTotal*fxR), 'rsm');
+  }
+
+  // Tax summary
+  if (showTS) {
+    h += ctr('rxs rb', 'RESUMO DA IVA:');
+    h += '<table class="rtax"><tr><th>Taxa</th><th>Base</th><th>IVA</th><th>Total</th></tr>';
+    var rates = Object.keys(t.taxMap).sort(function(a,b){return +a - +b;});
+    for (var ri=0;ri<rates.length;ri++) {
+      var rs = t.taxMap[rates[ri]];
+      h += '<tr><td>'+rates[ri]+'%</td>';
+      h += '<td>'+(isNC?'-':'')+fm(rs.base)+'</td>';
+      h += '<td>'+(isNC?'-':'')+fm(rs.tax)+'</td>';
+      h += '<td>'+(isNC?'-':'')+fm(rs.total)+'</td></tr>';
+    }
+    h += '</table>';
+    h += eqdiv();
+    h += '<div style="display:flex;justify-content:space-between;font-weight:bold;font-size:10px;">';
+    h += '<span>GRAND TOTAL</span><span>'+(isNC?'-':'')+fm(t.grandTotal)+'</span></div>';
+    h += eqdiv();
+  }
+
+  // Footer
+  h += '<div style="display:flex;justify-content:space-between;font-size:8px;color:#555;margin-top:3px;">';
+  h += '<span>'+e(tableRef)+'</span><span>'+dDate+' '+(docTime||'')+'</span></div>';
+  h += eqdiv();
+
+  // ATCUD
+  h += '<div style="font-size:9px;letter-spacing:.5px;text-align:center;margin:4px 0;">ATCUD: '+e(atcud)+'</div>';
+
+  // QR
+  if (showQR) {
+    var qrMsg = buildQR(t, invNo, atcud, mNIF, custNIF, custCnt, docType, docDate, certNum, sig);
+    h += '<div class="rqrbox"><div class="rqr" id="qrBox"></div>';
+    h += '<div style="font-size:7px;text-align:center;color:#777;max-width:100%;word-break:break-all;">'+e(qrMsg.slice(0,80))+'...</div></div>';
+    window._qrMsg = qrMsg;
+  }
+
+  // Cert line
+  h += '<div style="font-size:7.5px;color:#555;text-align:center;margin-top:3px;word-break:break-all;">'+e(sig)+'-Processado por programa certificado n.º '+e(certNum)+'/AT</div>';
+
+  if (mSlogan) {
+    h += hdiv();
+    h += ctr('rxs', e(mSlogan));
+  }
+
+  document.getElementById('rcpDiv').innerHTML = h;
+
+  // QR render after DOM
+  if (showQR && window._qrMsg) {
+    setTimeout(function() {
+      var box = document.getElementById('qrBox');
+      if (!box) return;
+      box.innerHTML = '';
+      try {
+        new QRCode(box, { text: window._qrMsg, width:85, height:85, correctLevel: QRCode.CorrectLevel.M });
+      } catch(ex) {
+        box.innerHTML = '<span style="font-size:8px;color:#999">QR</span>';
+      }
+    }, 50);
+  }
+}
+
+// =============================================
+// QR Message
+// =============================================
+function buildQR(t, invNo, atcud, issNIF, custNIF, custCnt, dt, docDate, certNum, sig) {
+  var ds = docDate ? docDate.replace(/-/g,'') : '20260101';
+  var f  = ['A:'+issNIF,'B:'+custNIF,'C:'+custCnt,'D:'+dt,'E:N','F:'+ds,'G:'+invNo,'H:'+atcud];
+  var tx = 'I1:PT';
+  var m  = t.taxMap;
+  if (m[0])  tx += '*I2:'+m[0].base.toFixed(2);
+  if (m[6])  tx += '*I3:'+m[6].base.toFixed(2)+'*I4:'+m[6].tax.toFixed(2);
+  if (m[13]) tx += '*I5:'+m[13].base.toFixed(2)+'*I6:'+m[13].tax.toFixed(2);
+  if (m[23]) tx += '*I7:'+m[23].base.toFixed(2)+'*I8:'+m[23].tax.toFixed(2);
+  f.push(tx);
+  f.push('N:'+t.totalTax.toFixed(2));
+  f.push('O:'+t.grandTotal.toFixed(2));
+  f.push('Q:'+sig);
+  f.push('R:'+certNum);
+  return f.join('*');
+}
+
+// =============================================
+// DOWNLOADS
+// =============================================
+function downloadReceipt() {
+  var html = document.getElementById('rcpDiv').innerHTML;
+  var n = gv('mName'), dt = gv('docType'), ds = gv('docSeries'), dn = pad(parseInt(gv('docNum'))||1);
+  var css = '<style>*{margin:0;padding:0;box-sizing:border-box}body{display:flex;justify-content:center;padding:20px;background:#fff}.rcp{width:272px;font-family:"Courier New",monospace;font-size:10px;color:#111;line-height:1.5}.rc{text-align:center}.rb{font-weight:bold}.rlg{font-size:12.5px}.rsm{font-size:9px}.rxs{font-size:8px;color:#555}.rdim{color:#555}.rneg{color:#cc0000}.rrow{display:flex;justify-content:space-between}.rrow .rk{flex:1}.rrow .rv{flex-shrink:0;margin-left:6px}.req{color:#666;font-size:8.5px;margin:4px 0;text-align:center}.rdiv{border:none;border-top:1px solid #ccc;margin:4px 0}.rindent{padding-left:10px;font-size:9px;color:#555}.rtax{width:100%;border-collapse:collapse;font-size:8px}.rtax th,.rtax td{padding:2px 3px;text-align:right}.rtax th:first-child,.rtax td:first-child{text-align:center}.rtax th{border-bottom:1px solid #ccc;color:#555;font-weight:bold}.rqrbox{display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:4px}.rqr img,.rqr canvas{width:85px;height:85px}</style>';
+  var full = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+dt+' '+ds+'/'+dn+'</title>'+css+'</head><body><div class="rcp">'+html+'</div></body></html>';
+  dlFile(full, 'text/html', dt+'_'+ds+'_'+dn+'.html');
+}
+
+function printReceipt() {
+  downloadReceipt();
+}
+
+function downloadSAFT() {
+  var t  = calc();
+  var mN = gv('mNIF'), mName = gv('mName'), mA = gv('mAddr'), mP = gv('mPostal');
+  var dt = gv('docType'), ds = gv('docSeries'), dn = pad(parseInt(gv('docNum'))||1);
+  var dd = gv('docDate')||'2026-01-01', tm = gv('docTime')||'00:00';
+  var cn = gv('certNum');
+  var yr = dd.slice(0,4);
+  var isFinal = document.getElementById('chkFinal').checked;
+  var cNIF = isFinal ? '999999990' : (gv('custNIF')||'999999990');
+  var cName= isFinal ? 'Consumidor final' : (gv('custName')||'Consumidor final');
+  var cCnt = isFinal ? 'PT' : (gv('custCountry')||'PT');
+  var isNC = dt==='NC'||dt==='ND';
+  var invNo = dt+' '+ds+'/'+dn;
+  var atcud = 'TCQWFFZZ-'+dn;
+  var se = dd+'T'+tm+':00';
+  var hashSim = btoa(invNo+';'+t.grandTotal).slice(0,100).replace(/=/g,'');
+
+  var linesX = '';
+  for (var i=0;i<t.lines.length;i++) {
+    var li = t.lines[i];
+    var tc = li.vat===0?'ISE':'NOR';
+    var ex = li.vat===0?'<TaxExemptionCode>M01</TaxExemptionCode><TaxExemptionReason>Artigo 9.º do CIVA</TaxExemptionReason>':'';
+    var aT = isNC?'DebitAmount':'CreditAmount';
+    linesX += '\n<Line><LineNumber>'+(i+1)+'</LineNumber><Description>'+xe(li.desc)+'</Description>';
+    linesX += '<Quantity>'+li.qty+'</Quantity><UnitOfMeasure>UN</UnitOfMeasure>';
+    linesX += '<UnitPrice>'+li.uNet.toFixed(6)+'</UnitPrice><TaxPointDate>'+dd+'</TaxPointDate>';
+    linesX += '<'+aT+'>'+li.nLine.toFixed(2)+'</'+aT+'>';
+    linesX += '<Tax><TaxType>IVA</TaxType><TaxCountryRegion>PT</TaxCountryRegion>';
+    linesX += '<TaxCode>'+tc+'</TaxCode><TaxPercentage>'+li.vat+'.00</TaxPercentage>'+ex+'</Tax>';
+    linesX += '<TaxBase>'+li.nLine.toFixed(2)+'</TaxBase><TaxAmount>'+li.vLine.toFixed(2)+'</TaxAmount></Line>';
+  }
+
+  var txX = '';
+  var rates = Object.keys(t.taxMap).sort(function(a,b){return+a-+b;});
+  for (var ri=0;ri<rates.length;ri++) {
+    var rs = t.taxMap[rates[ri]];
+    txX += '\n<TaxSubTotal><TaxType>IVA</TaxType><TaxCountryRegion>PT</TaxCountryRegion>';
+    txX += '<TaxCode>'+(+rates[ri]===0?'ISE':'NOR')+'</TaxCode>';
+    txX += '<TaxPercentage>'+rates[ri]+'.00</TaxPercentage>';
+    txX += '<TaxableAmount>'+rs.base.toFixed(2)+'</TaxableAmount>';
+    txX += '<TaxAmount>'+rs.tax.toFixed(2)+'</TaxAmount></TaxSubTotal>';
+  }
+
+  var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<AuditFile xmlns="urn:OECD:StandardAuditFile-Tax:PT_1.04_01">\n';
+  xml += '<Header>\n<AuditFileVersion>1.04_01</AuditFileVersion>\n';
+  xml += '<CompanyID>'+xe(mN)+'</CompanyID>\n<TaxRegistrationNumber>'+xe(mN)+'</TaxRegistrationNumber>\n';
+  xml += '<TaxAccountingBasis>F</TaxAccountingBasis>\n<CompanyName>'+xe(mName)+'</CompanyName>\n';
+  xml += '<CompanyAddress><AddressDetail>'+xe(mA)+'</AddressDetail><City>Lisboa</City>';
+  xml += '<PostalCode>'+xe(mP)+'</PostalCode><Country>PT</Country></CompanyAddress>\n';
+  xml += '<FiscalYear>'+yr+'</FiscalYear><StartDate>'+yr+'-01-01</StartDate><EndDate>'+yr+'-12-31</EndDate>\n';
+  xml += '<CurrencyCode>EUR</CurrencyCode><DateCreated>'+dd+'</DateCreated>\n';
+  xml += '<TaxEntity>Global</TaxEntity><ProductCompanyTaxID>'+xe(mN)+'</ProductCompanyTaxID>\n';
+  xml += '<SoftwareCertificateNumber>'+xe(cn)+'</SoftwareCertificateNumber>\n';
+  xml += '<ProductID>FiscalPT Simulator</ProductID><ProductVersion>1.0.0</ProductVersion>\n</Header>\n';
+  xml += '<MasterFiles><Customer><CustomerID>'+(isFinal?'CONSUMIDOR_FINAL':xe(cNIF))+'</CustomerID>';
+  xml += '<AccountID>Desconhecido</AccountID><CustomerTaxID>'+xe(cNIF)+'</CustomerTaxID>';
+  xml += '<CompanyName>'+xe(cName)+'</CompanyName>';
+  xml += '<BillingAddress><Country>'+xe(cCnt)+'</Country></BillingAddress>';
+  xml += '<SelfBillingIndicator>0</SelfBillingIndicator></Customer></MasterFiles>\n';
+  xml += '<SourceDocuments><SalesInvoices>\n';
+  xml += '<NumberOfEntries>1</NumberOfEntries>\n';
+  xml += '<TotalDebit>'+(isNC?t.grandTotal.toFixed(2):'0.00')+'</TotalDebit>\n';
+  xml += '<TotalCredit>'+(!isNC?t.grandTotal.toFixed(2):'0.00')+'</TotalCredit>\n';
+  xml += '<Invoice>\n<InvoiceNo>'+xe(invNo)+'</InvoiceNo>\n<ATCUD>'+xe(atcud)+'</ATCUD>\n';
+  xml += '<DocumentStatus><InvoiceStatus>N</InvoiceStatus><InvoiceStatusDate>'+xe(se)+'</InvoiceStatusDate>';
+  xml += '<SourceID>Operador</SourceID><SourceBilling>P</SourceBilling></DocumentStatus>\n';
+  xml += '<Hash>'+xe(hashSim)+'</Hash>\n<HashControl>'+xe(cn)+'.1</HashControl>\n';
+  xml += '<Period>'+dd.slice(5,7)+'</Period>\n<InvoiceDate>'+dd+'</InvoiceDate>\n';
+  xml += '<InvoiceType>'+xe(dt)+'</InvoiceType>\n';
+  xml += '<SpecialRegimes><SelfBillingIndicator>0</SelfBillingIndicator>';
+  xml += '<CashVATSchemeIndicator>0</CashVATSchemeIndicator>';
+  xml += '<ThirdPartiesBillingIndicator>0</ThirdPartiesBillingIndicator></SpecialRegimes>\n';
+  xml += '<SourceID>Operador</SourceID>\n<SystemEntryDate>'+xe(se)+'</SystemEntryDate>\n';
+  xml += '<CustomerID>'+(isFinal?'CONSUMIDOR_FINAL':xe(cNIF))+'</CustomerID>\n';
+  xml += '<Lines>'+linesX+'\n</Lines>\n';
+  xml += '<DocumentTotals>\n';
+  xml += '<TaxPayable>'+t.totalTax.toFixed(2)+'</TaxPayable>\n';
+  xml += '<NetTotal>'+t.netTotal.toFixed(2)+'</NetTotal>\n';
+  xml += '<GrossTotal>'+t.grandTotal.toFixed(2)+'</GrossTotal>\n';
+  xml += txX + '\n';
+  xml += '<Payment><PaymentMechanism>'+payCode+'</PaymentMechanism>';
+  xml += '<PaymentAmount>'+t.grandTotal.toFixed(2)+'</PaymentAmount>';
+  xml += '<PaymentDate>'+dd+'</PaymentDate></Payment>\n';
+  xml += '</DocumentTotals>\n</Invoice>\n</SalesInvoices>\n</SourceDocuments>\n</AuditFile>';
+
+  dlFile(xml, 'application/xml', 'SAFT_PT_'+mN+'_'+yr+'_'+ds+'_'+dn+'.xml');
+}
+
+// =============================================
+// HELPERS
+// =============================================
+function gv(id) { var el=document.getElementById(id); return el?el.value:''; }
+function e(s)  { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function xe(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fm(n) { return Number(n||0).toFixed(2); }
+function r2(n) { return Math.round(n*100)/100; }
+function pad(n){ return String(n||1).padStart(8,'0'); }
+function simSig() {
+  var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',s='';
+  for(var i=0;i<4;i++) s+=c[Math.floor(Math.random()*c.length)];
+  return s;
+}
+function dlFile(content, mime, fname) {
+  var blob = new Blob([content],{type:mime+';charset=utf-8'});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href=url; a.download=fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },500);
+}
+function ctr(cls,content){ return '<div class="rc '+cls+'">'+content+'</div>'; }
+function row(k,v,cls){ return '<div class="rrow '+(cls||'')+'"><span class="rk">'+k+'</span><span class="rv">'+v+'</span></div>'; }
+function eqdiv(){ return '<div class="req">'+'='.repeat(34)+'</div>'; }
+function hdiv(){ return '<hr class="rdiv">'; }
+
+function resetAll() {
+  if (!confirm('Resetar tudo?')) return;
+  items = [];
+  document.getElementById('itemsTbody').innerHTML = '';
+  ['discPct','discAmt','tipPct','tipAmt','svcPct','svcAmt','tendered'].forEach(function(id){
+    document.getElementById(id).value = 0;
+  });
+  addItem('Sanduíche', 1, 10.62, 13, 0);
+  addItem('Hambúrguer', 1, 16.26, 23, 0);
+}
+</script>
+</body>
+</html>
